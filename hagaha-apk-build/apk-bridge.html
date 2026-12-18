@@ -1,0 +1,11 @@
+<script>
+(function(){var C=window.Capacitor;if(!C||!C.isNativePlatform||!C.isNativePlatform())return;
+var P=C.Plugins||{};
+window.AndroidBridge={save:function(name,b64,mime){
+  P.Filesystem.writeFile({path:name,data:b64,directory:'CACHE'})
+   .then(function(r){return P.Share.share({title:name,url:r.uri});})
+   .catch(function(e){alert('Qalad: '+(e&&e.message||e));});}};
+if(P.App&&P.App.addListener){P.App.addListener('backButton',function(){
+  if(!(window.__back&&window.__back())) P.App.exitApp();});}
+})();
+</script>

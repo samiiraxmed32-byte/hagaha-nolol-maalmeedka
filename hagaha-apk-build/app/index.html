@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html lang="so">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; worker-src 'self'; manifest-src 'self'; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src data:; base-uri 'none'; form-action 'none'">
+<script>
+(function(){
+  if(!window.AndroidBridge) return;
+  var blobs = {}, createURL = URL.createObjectURL;
+  URL.createObjectURL = function(b){ var u = createURL.call(URL, b); blobs[u] = b; return u; };
+  var nativeClick = HTMLAnchorElement.prototype.click;
+  HTMLAnchorElement.prototype.click = function(){
+    var b = this.download && blobs[this.href];
+    if(b){
+      var name = this.download, fr = new FileReader();
+      fr.onload = function(){ AndroidBridge.save(name, String(fr.result).split(',')[1] || '', b.type || 'application/octet-stream'); };
+      fr.readAsDataURL(b); return;
+    }
+    return nativeClick.apply(this, arguments);
+  };
+})();
+</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>HAGAHA NOLOL MAALMEEDKA</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b2a52">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<style>
+:root{--bg:#f1f5fb;--surf:#fff;--ink:#1b2430;--mut:#667085;--line:#e4e7ec;--acc:#1464d6;--navy:#0b2a52;--ok:#067647;--bad:#b42318;--warn:#b54708}
+:root[data-theme="dark"]{--bg:#0d1420;--surf:#16202e;--ink:#e6edf7;--mut:#9aa7b8;--line:#263247;--navy:#e6edf7;--ok:#6ce9a6;--bad:#fda29b;--warn:#fdb022}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1420;--surf:#16202e;--ink:#e6edf7;--mut:#9aa7b8;--line:#263247;--navy:#e6edf7;--ok:#6ce9a6;--bad:#fda29b;--warn:#fdb022}}
+.ico{width:20px;height:20px;flex-shrink:0;vertical-align:middle;display:inline-block}
+.iconbtn{border:1px solid var(--line);background:var(--surf);color:var(--ink);border-radius:10px;padding:6px 8px;display:inline-flex;align-items:center}
+.iconbtn .ico{width:18px;height:18px}
+.burger .ico{width:20px;height:20px}
+.xside{display:none}
+.xside .ico{width:20px;height:20px}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+button{transition:transform .08s,background .15s,border-color .15s}
+button:active{transform:scale(.97)}
+.box2,.card,.kpi{transition:transform .15s,box-shadow .15s}
+.box2:hover{box-shadow:0 6px 18px rgba(16,24,40,.10)}
+.invalid{border-color:var(--bad)!important;box-shadow:0 0 0 3px rgba(180,35,24,.15)}
+.empty{text-align:center;padding:18px 8px;color:var(--mut)}
+.empty .ico{width:34px;height:34px;color:var(--acc);margin-bottom:6px}
+.empty p{margin:4px 0 10px}
+#toasts{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;z-index:60;pointer-events:none}
+.toast{background:var(--ink);color:var(--surf);padding:10px 16px;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.2);animation:tin .2s ease;max-width:90vw}
+.toast.ok{background:var(--ok);color:#fff}
+.toast.bad{background:var(--bad);color:#fff}
+@keyframes tin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.btnd{background:var(--bad);color:#fff;border:0;border-radius:8px;padding:6px 12px}
+:root[data-theme="dark"] .k1{background:#15382a}:root[data-theme="dark"] .k2{background:#3b1d1d}:root[data-theme="dark"] .k3{background:#1b2d4a}:root[data-theme="dark"] .k4{background:#3d2a14}
+:root[data-theme="dark"] .msg{background:#15382a}:root[data-theme="dark"] .msg.warn{background:#3d2a14}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .k1{background:#15382a}:root:not([data-theme="light"]) .k2{background:#3b1d1d}:root:not([data-theme="light"]) .k3{background:#1b2d4a}:root:not([data-theme="light"]) .k4{background:#3d2a14}:root:not([data-theme="light"]) .msg{background:#15382a}:root:not([data-theme="light"]) .msg.warn{background:#3d2a14}}
+.pill.ok{background:#e6f6ec}
+:root[data-theme="dark"] .pill.ok{background:#15382a}:root[data-theme="dark"] .pill.warn{background:#3d2a14}:root[data-theme="dark"] .pill.bad{background:#3d1a17}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .pill.ok{background:#15382a}:root:not([data-theme="light"]) .pill.warn{background:#3d2a14}:root:not([data-theme="light"]) .pill.bad{background:#3d1a17}}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,'Segoe UI',system-ui,Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased}
+button{font:inherit;cursor:pointer}
+.app{display:flex;min-height:100vh}
+.side{width:230px;flex-shrink:0;background:linear-gradient(180deg,#0b2a52,#0a1f3d);color:#dbe6f5;padding:18px 12px;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow-y:auto;z-index:30}
+.brand{text-align:center;padding:6px 6px 14px}
+.brand .logo{font-size:34px}
+.brand b{display:block;color:#fff;font-size:15px;margin-top:4px}
+.brand small{color:#9fb6d4;font-size:11px}
+.side nav button{display:flex;align-items:center;gap:10px;width:100%;background:transparent;border:0;color:#dbe6f5;padding:10px 12px;border-radius:10px;text-align:left;margin-bottom:2px}
+.side nav button.on{background:var(--acc);color:#fff}
+.side nav button:hover{background:rgba(255,255,255,.08)}
+.side nav button .ic{width:22px;text-align:center}
+.sep{border-top:1px solid rgba(255,255,255,.12);margin:12px 0}
+.quote{margin-top:auto;background:rgba(255,255,255,.06);border-radius:12px;padding:14px;font-size:12px;color:#c8d8ee;text-align:center;font-style:italic}
+.main{flex:1;min-width:0;padding:18px 22px}
+.top{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+.top h1{margin:0;font-size:22px;color:var(--navy)}
+.top .sub{color:var(--mut);font-size:13px}
+.top .status{margin-left:auto;display:flex;gap:10px;align-items:center;color:#475467;font-size:13px;flex-wrap:wrap}
+.burger{display:none;border:0;background:var(--surf);border-radius:8px;padding:6px 10px;font-size:18px}
+.pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;background:var(--line);color:#344054}
+.pill.ok{color:var(--ok)}
+.pill.warn{background:#fef0c7;color:var(--warn)}
+.pill.bad{background:#fee4e2;color:var(--bad)}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}
+.kpi{border-radius:14px;padding:14px;display:flex;gap:12px;align-items:center}
+.kpi .ic{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:24px;background:var(--surf);flex-shrink:0}
+.kpi small{display:block;color:#475467;font-size:12px}
+.kpi b{font-size:22px}
+.k1{background:#e6f6ec}.k2{background:#fdeaea}.k3{background:#e6efff}.k4{background:#fff1e3}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:14px}
+.box2{background:var(--surf);border-radius:14px;padding:16px;box-shadow:0 1px 3px rgba(16,24,40,.08);min-width:0}
+.box2 h2{font-size:15px;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+.box2 .more{margin-left:auto;font-size:12px;color:var(--acc);background:none;border:0;padding:0}
+.legend div{display:flex;justify-content:space-between;align-items:center;padding:5px 0}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+.msg{background:#e6f6ec;color:var(--ok);padding:10px;border-radius:10px;margin-top:10px;font-size:13px}
+.msg.warn{background:#fef0c7;color:var(--warn)}
+.row{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .t{flex:1;min-width:0}
+.chk{width:22px;height:22px;border-radius:6px;border:2px solid #c3cad5;background:var(--surf);display:flex;align-items:center;justify-content:center;flex-shrink:0;color:#fff;font-size:13px;padding:0}
+.chk.on{background:var(--acc);border-color:var(--acc)}
+.tl{color:var(--mut);font-size:13px;width:110px;flex-shrink:0}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.cal .h{font-size:12px;color:var(--mut);padding:4px 0}
+.cal .d{padding:6px 0;border-radius:8px;font-size:13px;background:none;border:0;color:var(--ink);position:relative}
+.cal .d.cur{background:var(--acc);color:#fff;font-weight:bold}
+.cal .d.dot2::after{content:"";position:absolute;bottom:2px;left:50%;margin-left:-3px;width:6px;height:6px;border-radius:50%;background:#12b76a}
+.cal .d.cur.dot2::after{background:var(--surf)}
+.cal .d.blank{visibility:hidden}
+.gbar{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin:4px 0}
+.gbar i{display:block;height:100%;background:var(--acc)}
+.hrow{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+.hrow:last-child{border-bottom:0}
+.hrow .ic{font-size:20px;width:28px;text-align:center}
+.foot{background:var(--surf);border-radius:14px;padding:12px 16px;display:flex;align-items:center;gap:12px;box-shadow:0 1px 3px rgba(16,24,40,.08);flex-wrap:wrap;margin-bottom:14px}
+.foot .txt{flex:1;min-width:200px;font-size:13px}
+.btnp{background:var(--acc);color:#fff;border:0;border-radius:10px;padding:9px 14px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.subs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.subs button,button.sm{border:1px solid var(--line);background:var(--surf);padding:5px 10px;border-radius:8px;color:var(--ink)}
+.subs button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+button.pri{background:var(--acc);color:#fff;border:1px solid var(--acc);padding:6px 12px;border-radius:8px}
+button.del{color:var(--bad)}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:12px;padding:12px}
+.card h3{margin:0 0 6px;font-size:12px;color:var(--mut);font-weight:normal}
+.card .v{font-size:19px;font-weight:bold}
+.panel{background:var(--surf);border-radius:14px;padding:14px;margin-bottom:14px;box-shadow:0 1px 3px rgba(16,24,40,.08)}
+.panel h2{margin:0 0 10px;font-size:15px}
+input,select,textarea{font:inherit;padding:6px 8px;border:1px solid #cfd6df;border-radius:8px;background:var(--surf);color:var(--ink)}
+textarea{width:100%;min-height:60px}
+.wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;background:var(--surf)}
+th,td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}
+th{font-size:12px;color:var(--mut);font-weight:normal;background:var(--bg)}
+td.n,th.n{text-align:right;white-space:nowrap}
+td.acts{white-space:nowrap}
+.tg{border:1px solid var(--line);background:var(--surf);border-radius:8px;padding:7px 10px;margin:3px}
+.tg.on{background:#e6f6ec;border-color:#abefc6;color:var(--ok);font-weight:bold}
+.bar{height:8px;background:var(--line);border-radius:99px;overflow:hidden;min-width:90px}
+.bar i{display:block;height:100%;background:var(--acc)}
+.muted{color:var(--mut)}
+.note{font-size:12px;color:var(--mut)}
+.grid7{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.grid7 .h{font-size:11px;color:var(--mut);text-align:center}
+.day{min-height:50px;border:1px solid var(--line);border-radius:8px;padding:4px;background:var(--surf);text-align:left;color:var(--ink)}
+.day.cur{border-color:var(--acc)}
+.day.sel{background:#e8f0fb}
+.day.blank{border:0;background:transparent}
+.modal{position:fixed;inset:0;background:rgba(16,24,40,.45);display:flex;align-items:center;justify-content:center;padding:14px;z-index:40}
+.modal.hide{display:none}
+.box{background:var(--surf);border-radius:14px;padding:16px;width:100%;max-width:460px;max-height:90vh;overflow:auto}
+.box h3{margin:0 0 10px}
+.fm label{display:block;margin-bottom:9px;font-size:13px;color:var(--mut)}
+.fm input,.fm select,.fm textarea{display:block;width:100%;margin-top:3px;color:var(--ink)}
+.btns{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
+.qa-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+.qa-btn{display:flex;align-items:center;gap:10px;background:var(--surf);border:1px solid var(--line);border-radius:12px;padding:10px 12px;color:var(--ink);text-align:left}
+.qa-btn:hover{border-color:var(--acc)}
+.qa-btn .ico{color:var(--acc)}
+.fab{position:fixed;right:18px;bottom:18px;width:56px;height:56px;border-radius:50%;background:var(--acc);color:#fff;border:0;box-shadow:0 8px 20px rgba(20,100,214,.35);z-index:35;display:flex;align-items:center;justify-content:center}
+.fab .ico{width:26px;height:26px;color:#fff}
+.qmenu{position:fixed;right:18px;bottom:84px;background:var(--surf);border:1px solid var(--line);border-radius:14px;padding:8px;box-shadow:0 12px 30px rgba(16,24,40,.18);z-index:36;display:grid;gap:4px;min-width:200px}
+.qmenu.hide{display:none}
+.qmenu .qa-btn{border:0;padding:9px 10px}
+@media (max-width:1000px){.grid3{grid-template-columns:1fr 1fr}.kpis{grid-template-columns:1fr 1fr}}
+.xside{display:none;position:absolute;right:10px;top:10px;background:transparent;border:0;color:#fff;font-size:20px}
+@media (max-width:700px){
+  .xside{display:block}
+  .side{position:fixed;left:-250px;top:0;width:250px;transition:left .2s;box-shadow:4px 0 16px rgba(0,0,0,.3)}
+  .side.open{left:0}
+  .burger{display:inline-block}
+  .grid3{grid-template-columns:1fr}
+  .kpis{grid-template-columns:1fr 1fr}
+  .top .status #clock{display:none}
+  .main{padding:12px}
+}
+/* v1.2: midabka dark-ka, badhamada taabashada iyo safe-area */
+:root{--okbg:#e6f6ec;--selbg:#e8f0fb;--sub:#475467}
+:root[data-theme="dark"]{--okbg:#15382a;--selbg:#1f3350;--sub:#a9b6c8}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--okbg:#15382a;--selbg:#1f3350;--sub:#a9b6c8}}
+.tg.on{background:var(--okbg)}
+.day.sel{background:var(--selbg)}
+.top .status,.kpi small{color:var(--sub)}
+.fab{bottom:calc(18px + env(safe-area-inset-bottom,0px))}
+.qmenu{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+@media (pointer:coarse){
+  body{font-size:15px}
+  button.sm,.subs button,.tg,.qa-btn,button.pri,.btnp{min-height:42px}
+  .chk{width:28px;height:28px}
+  input,select{min-height:42px}
+  .cal .d{min-height:40px}
+}
+#lock{position:fixed;inset:0;z-index:200;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px}
+#lock .lbox{background:var(--surf);border-radius:16px;padding:26px;display:flex;flex-direction:column;gap:12px;align-items:center;width:min(300px,100%);box-shadow:0 8px 30px rgba(0,0,0,.15);text-align:center}
+#lock input{width:100%;text-align:center;font-size:20px;letter-spacing:6px}#lock button{width:100%}#lock small{color:var(--bad);min-height:1em}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side" id="side">
+    <button class="xside" data-act="closeSide" aria-label="Xir"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button><div class="brand"><div class="logo"><svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="#7fd1c7" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2zM22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></svg></div><b>Hagaha Nolol Maalmeedka</b><small>Nidaam mideysan oo hagaya noloshaada</small></div>
+    <nav id="nav"></nav>
+    <div class="sep"></div>
+    <nav>
+      <button data-act="backup"><span class="ic"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M17.5 19a4.5 4.5 0 0 0 0-9 6 6 0 0 0-11.7 1.5A4 4 0 0 0 6.5 19z"/></svg></span>Kayd & Soo-Celin</button>
+      <button data-act="about"><span class="ic"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg></span>Ku saabsan</button>
+    </nav>
+    <div class="quote">"Nolol qorsheh leh waa guul iyo farxad."</div>
+  </aside>
+  <div class="main">
+    <div class="top">
+      <button class="burger" data-act="toggleSide" aria-label="Menu"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+      <div><h1 id="title">Dashboard</h1><div class="sub" id="subtitle"></div></div>
+      <div class="status"><span id="clock"></span><button class="iconbtn" data-act="theme" aria-label="Beddel midabka"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button></div>
+    </div>
+    <div id="view"></div>
+  </div>
+</div>
+<div id="modal" class="modal hide"><div class="box" id="mbox"></div></div>
+<div id="toasts" aria-live="polite"></div>
+<div id="qmenu" class="qmenu hide" role="menu"></div>
+<button class="fab" data-act="qamenu" aria-label="Ficil degdeg ah"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+<datalist id="dl-cats"></datalist>
+<script>
+const SEED = {"records": [{"id": "r6", "date": "2026-12-01", "type": "Dakhli", "cat": "Mushahaar", "note": "Mushaharka bisha (Tusaale)", "amount": 380}, {"id": "r7", "date": "2026-12-06", "type": "Dayn", "cat": "nadiifo", "note": "", "amount": 13.8}, {"id": "r8", "date": "2026-12-06", "type": "Dayn", "cat": "fartuun", "note": "", "amount": 20}, {"id": "r10", "date": "2026-01-01", "type": "Dayn", "cat": "nadiifo", "note": "cunto", "amount": 18.7}, {"id": "r11", "date": "2026-12-02", "type": "Dayn", "cat": "nadiifo", "note": "sonkor, boorash iyo wax yar oo kale iyo raysto 2.7 ah", "amount": 6}, {"id": "r12", "date": "2026-12-02", "type": "Kharash", "cat": "Adeeg", "note": "", "amount": 5}, {"id": "r13", "date": "2026-12-04", "type": "Kharash", "cat": "Xaalad Degdeg ah", "note": "tagida gabadha", "amount": 50}, {"id": "r14", "date": "2026-12-06", "type": "Kharash", "cat": "Koronto iyo biyo ", "note": "", "amount": 17.5}, {"id": "r15", "date": "2026-12-07", "type": "Kharash", "cat": "ciyaal", "note": "", "amount": 50}], "debts": [{"id": "d6", "name": "nadiifo", "date": "2026-11-15", "amount": 18.7, "returnDate": "2026-12-15", "note": "cunto"}, {"id": "d7", "name": "fartuun", "date": "2026-11-15", "amount": 20, "returnDate": "2026-12-15", "note": "cadaan"}, {"id": "d8", "name": "nadiifo", "date": "2026-01-01", "amount": 14.8, "returnDate": "2026-12-15", "note": "sonkor, boorash iyo wax yar oo kale iyo raysto 2.7 ah"}, {"id": "d9", "name": "nadiifo", "date": "2026-12-04", "amount": 5, "returnDate": "2026-12-15", "note": "sinsiyeeri iyo waxyaabo kale oo la isku geeyay oo gabdha"}], "settings": {"expCats": [{"id": "e6", "name": "Cunto", "limit": 100}, {"id": "e7", "name": "Kitaab", "limit": 15}, {"id": "e8", "name": "Kiro", "limit": 40}, {"id": "e9", "name": "Koronto iyo biyo ", "limit": 17.5}, {"id": "e10", "name": "ciyaal", "limit": 50}, {"id": "e11", "name": "Caafimaad", "limit": 0}, {"id": "e12", "name": "Waxbarasho (najax)", "limit": 8}, {"id": "e13", "name": "Waalidka", "limit": 0}, {"id": "e14", "name": "Hagbad", "limit": 90}, {"id": "e15", "name": "Aabe", "limit": 30}, {"id": "e16", "name": "Xaalad Degdeg ah", "limit": 40}, {"id": "e17", "name": "Adeeg", "limit": 20}], "incomeSrc": [{"id": "i6", "name": "Mushahaar"}, {"id": "i8", "name": "Hadiyad"}, {"id": "i9", "name": "Ku-wareejin"}, {"id": "i10", "name": "Kale"}], "lists": {"taskCats": ["Cibaado", "Waxbarasho", "Caafimaad", "Shaqo", "Qoys", "Lacag", "Shakhsi", "Kale"], "priority": ["Sare", "Dhexe", "Hoose"], "taskStatus": ["Weli", "Socda", "Dhammaaday"]}}, "tasks": [{"id": "t4", "date": "2026-12-11", "task": "Qur'aan", "cat": "Cibaado", "pri": "Sare", "status": "Weli", "notes": "07:20–08:00"}, {"id": "t5", "date": "2026-12-11", "task": "Tafsiir", "cat": "Waxbarasho", "pri": "Sare", "status": "Weli", "notes": "1h 40min"}, {"id": "t6", "date": "2026-12-11", "task": "Naxwe 1", "cat": "Waxbarasho", "pri": "Dhexe", "status": "Weli", "notes": "30 daqiiqo"}, {"id": "t7", "date": "2026-12-11", "task": "Naxwe 2", "cat": "Waxbarasho", "pri": "Dhexe", "status": "Weli", "notes": "30 daqiiqo"}, {"id": "t8", "date": "2026-12-11", "task": "Abuushujaac", "cat": "Waxbarasho", "pri": "Dhexe", "status": "Weli", "notes": "1 saac"}], "schedule": [{"id": "s4", "start": "07:20", "end": "08:00", "activity": "Qur'aan", "days": {"Sab": false, "Axa": false, "Isn": false, "Tal": false, "Arb": false, "Kha": false, "Jim": false}, "completed": "Maya", "cat": "Cibaado", "notes": "Maalin la'aan = maalin kasta"}, {"id": "s5", "start": "08:00", "end": "09:40", "activity": "Tafsiir", "days": {"Sab": false, "Axa": false, "Isn": false, "Tal": false, "Arb": false, "Kha": false, "Jim": false}, "completed": "Maya", "cat": "Waxbarasho", "notes": ""}, {"id": "s6", "start": "09:40", "end": "10:10", "activity": "Naxwe 1", "days": {"Sab": false, "Axa": false, "Isn": false, "Tal": false, "Arb": false, "Kha": false, "Jim": false}, "completed": "Maya", "cat": "Waxbarasho", "notes": ""}, {"id": "s7", "start": "10:10", "end": "10:40", "activity": "Naxwe 2", "days": {"Sab": false, "Axa": false, "Isn": false, "Tal": false, "Arb": false, "Kha": false, "Jim": false}, "completed": "Maya", "cat": "Waxbarasho", "notes": ""}, {"id": "s8", "start": "10:40", "end": "11:40", "activity": "Abuushujaac", "days": {"Sab": false, "Axa": false, "Isn": false, "Tal": false, "Arb": false, "Kha": false, "Jim": false}, "completed": "Maya", "cat": "Waxbarasho", "notes": ""}], "worship": [{"id": "w4", "date": "2026-12-11", "fajr": "Haa", "dhuhr": "Haa", "asr": "Haa", "maghrib": "Haa", "isha": "Haa", "pages": 5, "ayat": 3, "adkM": "Haa", "adkE": "Maya", "notes": "Sunnada Duha"}], "education": [{"id": "x4", "date": "2026-12-11", "subject": "Tafsiir", "task": "Cutubka 1", "minutes": 100, "progress": 25.0, "notes": ""}, {"id": "x5", "date": "2026-12-11", "subject": "Naxwe 1", "task": "Cashar 3", "minutes": 30, "progress": 40.0, "notes": ""}], "health": [{"id": "h12", "date": "2026-12-11", "exercise": 30, "sleep": 7, "water": 8, "h0": "Haa", "h1": "Haa", "h2": "Maya", "notes": "Tusaale – ka beddel"}], "pdev": [{"id": "p4", "area": "Xifdinta Qur'aanka", "next": "Juz Camma — 3 aayad maalin kasta", "status": "Socda"}, {"id": "p5", "area": "Af-Ingiriis", "next": "10 erey oo cusub maalin kasta", "status": "Weli"}], "goals": [{"id": "g4", "goal": "Dhammaystir Tafsiirka", "cat": "Waxbarasho", "start": "2026-12-01", "target": "2027-03-31", "progress": 20.0, "status": "Socda", "notes": ""}, {"id": "g5", "goal": "Dhammaystir Naxwe 1", "cat": "Waxbarasho", "start": "2026-12-01", "target": "2027-02-28", "progress": 40.0, "status": "Socda", "notes": ""}, {"id": "g6", "goal": "Xifdi Juz Camma", "cat": "Cibaado", "start": "2026-12-01", "target": "2027-06-30", "progress": 10.0, "status": "Socda", "notes": ""}]};
+const LS = 'hagaha-nolol-v1';
+const IC = {
+  home:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+  wallet:'<rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18M16 15h2"/>',
+  calendar:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+  mosque:'<path d="M3 21h18M5 21V11a7 7 0 0 1 14 0v10M12 4v2M9 21v-4a3 3 0 0 1 6 0v4"/>',
+  heart:'<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8z"/>',
+  target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
+  gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/>',
+  cloud:'<path d="M17.5 19a4.5 4.5 0 0 0 0-9 6 6 0 0 0-11.7 1.5A4 4 0 0 0 6.5 19z"/>',
+  info:'<circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/>',
+  cash:'<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/>',
+  scale:'<path d="M12 3v18M5 7h14M7 7l-3 7a3 3 0 0 0 6 0zM17 7l-3 7a3 3 0 0 0 6 0z"/>',
+  hands:'<path d="M3 12h4l3 3h4a2 2 0 0 0 0-4h-3l-2-2"/><path d="M14 13l4-4 3 3-4 4"/>',
+  chart:'<path d="M3 3v18h18"/><path d="M7 15v-4M12 15V7M17 15v-6"/>',
+  check:'<path d="M20 6 9 17l-5-5"/>',
+  walk:'<circle cx="13" cy="4" r="2"/><path d="M10 22l2-7 2 2v5M8 10l2-3 4 1 2 4"/>',
+  bed:'<path d="M3 18V6M3 14h18v4M21 14v-3a3 3 0 0 0-3-3h-7v6"/>',
+  drop:'<path d="M12 2.7 6 9a7 7 0 1 0 12 0z"/>',
+  bulb:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.6 1 2.5h6c0-.9.2-1.7 1-2.5A6 6 0 0 0 12 3z"/>',
+  save:'<path d="M5 3h11l3 3v15H5zM8 3v5h8V3M8 21v-7h8v7"/>',
+  shield:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  moon:'<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
+  book:'<path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2zM22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/>',
+  menu:'<path d="M3 6h18M3 12h18M3 18h18"/>',
+  x:'<path d="M18 6 6 18M6 6l12 12"/>'
+};
+const ico = (n,cls) => `<svg class="ico ${cls||''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]||''}</svg>`;
+const SECS = [
+  {id:'dash',label:'Dashboard',icon:ico('home'),sub:'Guudmarka noloshaada maanta',subs:[]},
+  {id:'fin',label:'Maaliyadda',icon:ico('wallet'),sub:'Dakhliga, kharashka iyo daymaha',subs:['Diiwaan','Daymaha','Miisaaniyad']},
+  {id:'tasks',label:'Hawlaha & Jadwalka',icon:ico('calendar'),sub:'Hawlaha, jadwalka iyo kalandarka',subs:['Hawlaha','Jadwal','Kalandar']},
+  {id:'wor',label:'Cibaado & Waxbarasho',icon:ico('mosque'),sub:'Salaadaha, Qur\'aanka iyo waxbarashada',subs:['Cibaado','Waxbarasho']},
+  {id:'health',label:'Caafimaad & Caadooyin',icon:ico('heart'),sub:'Jimicsi, hurdo, biyo iyo caadooyin',subs:['Maalin kasta','Horumar shakhsi']},
+  {id:'goals',label:'Yoolal & Horumar',icon:ico('target'),sub:'Yoolalka iyo horumarkooda',subs:[]},
+  {id:'rep',label:'Warbixinno & Dejinta',icon:ico('gear'),sub:'Warbixinno, dejin iyo backup',subs:['Warbixin','Dejin','Backup']}
+];
+const DAYS = ['Axa','Isn','Tal','Arb','Kha','Jim','Sab'];
+const PRAY = [['fajr','Fajr'],['dhuhr','Dhuhr'],['asr','Asr'],['maghrib','Maghrib'],['isha','Isha']];
+const HAB = [['h0','Caado 1: Subax hore u kac'],['h1','Caado 2: Cunto fiican'],['h2','Caado 3: Telefoon yar']];
+const YN = ['','Haa','Maya'];
+
+function normalize(o){
+  const D = JSON.parse(JSON.stringify(SEED));
+  if(!o || typeof o!=='object') o = D;
+  const AR = ['records','debts','tasks','schedule','worship','education','health','pdev','goals'];
+  AR.forEach(k=>{ o[k] = Array.isArray(o[k]) ? o[k].filter(x=>x && typeof x==='object') : []; });
+  if(!o.settings || typeof o.settings!=='object') o.settings = D.settings;
+  const st = o.settings;
+  ['expCats','incomeSrc'].forEach(k=>{ st[k] = Array.isArray(st[k]) ? st[k].filter(x=>x && typeof x==='object') : (D.settings[k]||[]); });
+  const dl = D.settings.lists || {};
+  st.lists = Object.assign({}, dl, st.lists||{});
+  ['taskCats','priority','taskStatus'].forEach(k=>{ if(!Array.isArray(st.lists[k]) || !st.lists[k].length) st.lists[k] = dl[k] || ['Hawl']; });
+  const nid = () => Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+  const fix = a => a.forEach(x=>{ x.id = String(x.id==null?'':x.id).replace(/[^\w-]/g,'') || nid(); });
+  AR.forEach(k=>fix(o[k])); fix(st.expCats); fix(st.incomeSrc);
+  o.budgets = (o.budgets && typeof o.budgets==='object') ? o.budgets : {};
+  o.meta = (o.meta && typeof o.meta==='object') ? o.meta : {};
+  return o;
+}
+let S = normalize(loadState());
+const UI = {sec:'dash', sub:{}, month:null, cal:null, selDay:null, wday:null, hday:null, q:{}};
+let FORM = null;
+
+function loadState(){
+  try{ const r = localStorage.getItem(LS); if(r) return JSON.parse(r); }catch(e){}
+  return JSON.parse(JSON.stringify(SEED));
+}
+function setBudget(catId, m, val){
+  S.budgets = S.budgets || {};
+  const row = S.budgets[m] || (S.budgets[m] = {});
+  if(val===''||val==null){ delete row[catId]; toast('Xadka caadiga ah ayaa la soo celiyay','ok'); }
+  else { row[catId] = Math.max(0, num(val)); toast('Xadka bishan waa la beddelay','ok'); }
+  save(); render();
+}
+function save(){
+  try{ localStorage.setItem(LS, JSON.stringify(S)); }
+  catch(e){ toast('Xogta lama kaydin karo browser-ka.','bad'); }
+}
+function toast(msg, kind){
+  const box = $('#toasts'); if(!box || !box.appendChild) return;
+  const d = document.createElement('div'); d.className = 'toast ' + (kind||''); d.textContent = msg;
+  box.appendChild(d); setTimeout(()=>d.remove(), 2800);
+}
+let CONFIRM = null;
+function confirmBox(msg){
+  return new Promise(res=>{
+    CONFIRM = res;
+    showModal(`<h3>Xaqiiji</h3><p>${esc(msg)}</p><div class="btns"><button data-act="close">Jooji</button><button class="btnd" data-act="yes">Haa, sii wad</button></div>`);
+  });
+}
+const $ = s => document.querySelector(s);
+const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const byTime = (a,b) => (a.time||'99:99')<(b.time||'99:99')?-1:(a.time||'99:99')>(b.time||'99:99')?1:0;
+const p2 = n => String(n).padStart(2,'0');
+const uid = () => Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const isoOf = d => d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());
+const today = () => isoOf(new Date());
+const curMonth = () => today().slice(0,7);
+const num = v => { const x = parseFloat(v); return isNaN(x)?0:x; };
+const money = n => '$' + num(n).toFixed(2);
+const dayLabel = iso => DAYS[new Date(iso+'T00:00:00').getDay()];
+const diffDays = (a,b) => (Date.parse(b+'T00:00:00') - Date.parse(a+'T00:00:00'))/86400000;
+const byDateDesc = (a,b) => (a.date<b.date?1:a.date>b.date?-1:0);
+const shiftMonth = (ym,d) => { const [y,m]=ym.split('-').map(Number); const x=new Date(y,m-1+d,1); return x.getFullYear()+'-'+p2(x.getMonth()+1); };
+const hit = (q, ...vals) => !q || vals.some(v => String(v==null?'':v).toLowerCase().includes(q.toLowerCase()));
+
+/* ---------- maaliyadda ---------- */
+const monthRecs = m => S.records.filter(r => (r.date||'').slice(0,7)===m);
+const sumT = (arr,t) => arr.filter(r=>r.type===t).reduce((a,r)=>a+num(r.amount),0);
+/* Sida Excel-ka Daymaha u qaybiyo bixinta: safka kasta wuxuu qaataa bixinta ka haysa kadib safafka hore ee isla magacaas */
+function debtPaidMap(){
+  const P = {}; S.records.forEach(r=>{ if(r.type==='Dayn') P[r.cat]=(P[r.cat]||0)+num(r.amount); });
+  const prev = {}, out = {};
+  S.debts.forEach((d,i)=>{
+    const later = S.debts.slice(i+1).some(x=>x.name===d.name);
+    const before = prev[d.name]||0, avail = Math.max(0,(P[d.name]||0)-before);
+    out[d.id] = later ? Math.min(num(d.amount), avail) : avail;
+    prev[d.name] = before + num(d.amount);
+  });
+  return out;
+}
+const debtPaid = d => debtPaidMap()[d.id] || 0;
+const debtRem = d => Math.max(0, num(d.amount) - debtPaid(d));
+const debtStatus = d => {
+  if(debtRem(d)<=0) return ['La bixiyay','ok'];
+  if(d.returnDate && d.returnDate<today()) return ['Dib u dhac','bad'];
+  return ['Socda','warn'];
+};
+
+/* ---------- ENT: qaybaha xogta ---------- */
+const ENT = {
+  rec:{name:'Diiwaan', arr:()=>S.records, f:x=>[
+    {k:'date',l:'Taariikh',t:'date',v:x.date||today(),req:1},
+    {k:'type',l:'Nooca (Dakhli / Kharash / Dayn bixin)',t:'select',o:['Dakhli','Kharash','Dayn'],v:x.type||'Kharash'},
+    {k:'cat',l:'Qayb / Magac (Dayn: magaca daynta)',t:'text',v:x.cat||'',list:1},
+    {k:'note',l:'Faahfaahin',t:'text',v:x.note||''},
+    {k:'amount',l:'Lacagta ($)',t:'number',v:x.amount??'',req:1}]},
+  debt:{name:'Dayn', arr:()=>S.debts, f:x=>[
+    {k:'name',l:"Magaca qofka / hay'adda",t:'text',v:x.name||'',req:1},
+    {k:'date',l:'Taariikhda la qaatay',t:'date',v:x.date||today()},
+    {k:'amount',l:'Lacagta guud ($)',t:'number',v:x.amount??'',req:1},
+    {k:'returnDate',l:'Taariikhda lagu soo celinayo',t:'date',v:x.returnDate||''},
+    {k:'note',l:'Fiiro',t:'text',v:x.note||''}]},
+  task:{name:'Hawl', arr:()=>S.tasks, f:x=>[
+    {k:'date',l:'Taariikh',t:'date',v:x.date||today(),req:1},
+    {k:'time',l:'Saacadda (goorta la samaynayo)',t:'time',v:x.time||''},
+    {k:'task',l:'Hawlaha',t:'text',v:x.task||'',req:1},
+    {k:'cat',l:'Qayb',t:'select',o:S.settings.lists.taskCats,v:x.cat||S.settings.lists.taskCats[0]},
+    {k:'pri',l:'Muhiimadda',t:'select',o:S.settings.lists.priority,v:x.pri||S.settings.lists.priority[1]},
+    {k:'status',l:'Xaaladda',t:'select',o:S.settings.lists.taskStatus,v:x.status||S.settings.lists.taskStatus[0]},
+    {k:'notes',l:'Notes',t:'text',v:x.notes||''}]},
+  sched:{name:'Jadwal', arr:()=>S.schedule, f:x=>[
+    {k:'activity',l:'Hawlaha',t:'text',v:x.activity||'',req:1},
+    {k:'start',l:'Bilow',t:'time',v:x.start||'07:00'},
+    {k:'end',l:'Dhamaad',t:'time',v:x.end||'08:00'},
+    {k:'cat',l:'Qayb',t:'select',o:S.settings.lists.taskCats,v:x.cat||S.settings.lists.taskCats[0]},
+    {k:'notes',l:'Notes',t:'text',v:x.notes||''}]},
+  wor:{name:'Cibaado', arr:()=>S.worship, f:x=>[
+    {k:'date',l:'Taariikh',t:'date',v:x.date||today(),req:1},
+    ...PRAY.map(([k,l])=>({k,l:'Salaadda '+l,t:'select',o:YN,v:x[k]||''})),
+    {k:'pages',l:"Qur'aan (bog)",t:'number',v:x.pages??''},
+    {k:'ayat',l:'Xifdi (aayad)',t:'number',v:x.ayat??''},
+    {k:'adkM',l:'Adkaar subax',t:'select',o:YN,v:x.adkM||''},
+    {k:'adkE',l:'Adkaar galab',t:'select',o:YN,v:x.adkE||''},
+    {k:'notes',l:'Notes',t:'text',v:x.notes||''}]},
+  edu:{name:'Waxbarasho', arr:()=>S.education, f:x=>[
+    {k:'date',l:'Taariikh',t:'date',v:x.date||today(),req:1},
+    {k:'subject',l:'Maadada / Kitaabka',t:'text',v:x.subject||'',req:1},
+    {k:'task',l:'Hawlaha waxbarasho',t:'text',v:x.task||''},
+    {k:'minutes',l:'Waqtiga (daqiiqo)',t:'number',v:x.minutes??''},
+    {k:'progress',l:'Horumarka (%)',t:'number',v:x.progress??''},
+    {k:'notes',l:'Notes',t:'text',v:x.notes||''}]},
+  hlt:{name:'Caafimaad', arr:()=>S.health, f:x=>[
+    {k:'date',l:'Taariikh',t:'date',v:x.date||today(),req:1},
+    {k:'exercise',l:'Jimicsi (daqiiqo)',t:'number',v:x.exercise??''},
+    {k:'sleep',l:'Hurdo (saac)',t:'number',v:x.sleep??''},
+    {k:'water',l:'Biyo (koob)',t:'number',v:x.water??''},
+    ...HAB.map(([k,l])=>({k,l,t:'select',o:YN,v:x[k]||''})),
+    {k:'notes',l:'Notes',t:'text',v:x.notes||''}]},
+  pdev:{name:'Horumar shakhsi', arr:()=>S.pdev, f:x=>[
+    {k:'area',l:'Waxa aan horumarinayo',t:'text',v:x.area||'',req:1},
+    {k:'next',l:'Tallaabada xigta',t:'text',v:x.next||''},
+    {k:'status',l:'Xaalad',t:'select',o:S.settings.lists.taskStatus,v:x.status||S.settings.lists.taskStatus[0]}]},
+  goal:{name:'Yoolka', arr:()=>S.goals, f:x=>[
+    {k:'goal',l:'Yoolka',t:'text',v:x.goal||'',req:1},
+    {k:'cat',l:'Qayb',t:'select',o:S.settings.lists.taskCats,v:x.cat||S.settings.lists.taskCats[0]},
+    {k:'start',l:'Bilow',t:'date',v:x.start||today()},
+    {k:'target',l:'Taariikhda ugu dambaysa',t:'date',v:x.target||''},
+    {k:'progress',l:'Horumarka (%)',t:'number',v:x.progress??0},
+    {k:'status',l:'Xaaladda',t:'select',o:S.settings.lists.taskStatus,v:x.status||S.settings.lists.taskStatus[0]},
+    {k:'notes',l:'Notes',t:'text',v:x.notes||''}]},
+  expcat:{name:'Qayb kharash', arr:()=>S.settings.expCats, f:x=>[
+    {k:'name',l:'Magaca qaybta',t:'text',v:x.name||'',req:1},
+    {k:'limit',l:'Xadka bisha ($)',t:'number',v:x.limit??0}]},
+  inc:{name:'Ilaha dakhliga', arr:()=>S.settings.incomeSrc, f:x=>[
+    {k:'name',l:'Magaca',t:'text',v:x.name||'',req:1}]}
+};
+
+function crudAdd(e, defaults){
+  const E = ENT[e];
+  openForm('Ku dar '+E.name, E.f(defaults||{}), v => E.arr().push(Object.assign({id:uid()}, v)));
+}
+function crudEdit(e, id){
+  const E = ENT[e]; const it = E.arr().find(x=>x.id===id); if(!it) return;
+  openForm('Wax ka beddel: '+E.name, E.f(it), v => Object.assign(it, v));
+}
+async function crudDel(e, id){
+  if(!(await confirmBox('Ma hubtaa inaad tirtirto?'))) return;
+  const a = ENT[e].arr(); const i = a.findIndex(x=>x.id===id);
+  if(i>=0) a.splice(i,1);
+  save(); render(); toast('La tirtiray','ok');
+}
+function recFor(e, date){ return ENT[e].arr().find(x=>x.date===date); }
+function saveDay(e, date){ const r = recFor(e,date); r ? crudEdit(e, r.id) : crudAdd(e, {date}); }
+function togDay(e, date, key, on, off){
+  let r = recFor(e,date);
+  if(!r){ r = {id:uid(), date}; ENT[e].arr().push(r); }
+  r[key] = (r[key]===on) ? off : on;
+  save(); render();
+}
+
+/* ---------- modal ---------- */
+function showModal(html){ $('#mbox').innerHTML = html; $('#modal').classList.remove('hide'); }
+function closeModal(){ $('#modal').classList.add('hide'); FORM = null; if(CONFIRM){ const r=CONFIRM; CONFIRM=null; r(false); } }
+function openForm(title, fields, onSave){
+  const body = fields.map(f=>{
+    let inp;
+    if(f.t==='select') inp = `<select name="${f.k}">${f.o.map(o=>`<option${o===f.v?' selected':''}>${esc(o)}</option>`).join('')}</select>`;
+    else inp = `<input name="${f.k}" type="${f.t}" value="${esc(f.v)}"${f.t==='number'?' step="any"':''}${f.list?' list="dl-cats"':''}>`;
+    return `<label>${esc(f.l)}${inp}</label>`;
+  }).join('');
+  showModal(`<h3>${esc(title)}</h3><div class="fm">${body}</div><div class="btns"><button data-act="close">Jooji</button><button class="pri" data-act="formsave">Kaydi</button></div>`);
+  FORM = {fields, onSave};
+}
+function saveForm(){
+  const out = {};
+  for(const f of FORM.fields){
+    const el = document.querySelector('#mbox [name="'+f.k+'"]');
+    const raw = el ? el.value.trim() : '';
+    if(f.req && raw===''){ if(el){ el.classList.add('invalid'); el.focus(); } toast('Fadlan buuxi: '+f.l,'bad'); return; }
+    out[f.k] = f.t==='number' ? num(raw) : raw;
+  }
+  FORM.onSave(out);
+  save(); closeModal(); render(); toast('La kaydiyay','ok');
+}
+
+/* ---------- toggles ---------- */
+function tCycle(id){
+  const t = S.tasks.find(x=>x.id===id); if(!t) return;
+  const L = S.settings.lists.taskStatus; const i = L.indexOf(t.status);
+  t.status = L[(i+1)%L.length]; save(); render();
+}
+function sTog(id, day){
+  const s = S.schedule.find(x=>x.id===id); if(!s) return;
+  s.done = s.done || {}; s.done[day] = !s.done[day]; save(); render();
+}
+
+/* ---------- views ---------- */
+const card = (t,v) => `<div class="card"><h3>${esc(t)}</h3><div class="v">${v}</div></div>`;
+const bar = p => `<div class="bar"><i style="width:${Math.min(100,Math.max(0,p))}%"></i></div>`;
+const pill = (t,c) => `<span class="pill ${c||''}">${esc(t)}</span>`;
+const btnE = (e,id) => `<button class="sm" data-act="edit" data-ent="${e}" data-id="${id}">Wax ka beddel</button> <button class="sm del" data-act="del" data-ent="${e}" data-id="${id}">Tirtir</button>`;
+const srch = (key,ph) => `<input type="search" placeholder="${ph}" value="${esc(UI.q[key]||'')}" data-q="${key}">`;
+const addBtn = (e,label) => `<button class="pri" data-act="add" data-ent="${e}">+ ${label||'Ku dar'}</button>`;
+const SUBS_DONE = 'Ma jiro';
+
+const QA = [
+  {k:'exp',    l:'Kharash',    ic:'cash'},
+  {k:'inc',    l:'Dakhli',     ic:'wallet'},
+  {k:'dayn',   l:'Bixi dayn',  ic:'hands'},
+  {k:'task',   l:'Hawl',       ic:'check'},
+  {k:'pray',   l:'Salaad',     ic:'mosque'},
+  {k:'health', l:'Caafimaad',  ic:'heart'},
+  {k:'edu',    l:'Waxbarasho', ic:'book'},
+  {k:'goal',   l:'Yool',       ic:'target'}
+];
+const qaButtons = () => QA.map(q=>`<button class="qa-btn" data-act="qa" data-k="${q.k}">${ico(q.ic)}<span>${esc(q.l)}</span></button>`).join('');
+function quickAction(k){
+  const td = today();
+  switch(k){
+    case 'exp':    UI.sec='fin'; UI.sub.fin=0; UI.month=td.slice(0,7); crudAdd('rec',{type:'Kharash',date:td}); break;
+    case 'inc':    UI.sec='fin'; UI.sub.fin=0; UI.month=td.slice(0,7); crudAdd('rec',{type:'Dakhli',date:td}); break;
+    case 'dayn':   UI.sec='fin'; UI.sub.fin=0; crudAdd('rec',{type:'Dayn',date:td}); break;
+    case 'task':   UI.sec='tasks'; UI.sub.tasks=0; crudAdd('task',{date:td}); break;
+    case 'pray':   UI.sec='wor'; UI.sub.wor=0; UI.wday=td; render(); break;
+    case 'health': UI.sec='health'; UI.sub.health=0; UI.hday=td; render(); break;
+    case 'edu':    UI.sec='wor'; UI.sub.wor=1; crudAdd('edu',{date:td}); break;
+    case 'goal':   UI.sec='goals'; crudAdd('goal'); break;
+  }
+  if(k==='pray'||k==='health') return;
+  render();
+}
+function toggleQmenu(){ const m=document.getElementById('qmenu'); if(m) m.classList.toggle('hide'); }
+function donut(parts){
+  const tot = parts.reduce((a,p)=>a+p.v,0), R=60, C=2*Math.PI*R; let off=0;
+  const segs = tot>0 ? parts.filter(p=>p.v>0).map(p=>{const len=p.v/tot*C; const s=`<circle r="${R}" cx="80" cy="80" fill="none" stroke="${p.c}" stroke-width="26" stroke-dasharray="${len} ${C-len}" stroke-dashoffset="${-off}" transform="rotate(-90 80 80)"/>`; off+=len; return s;}).join('')
+    : `<circle r="${R}" cx="80" cy="80" fill="none" stroke="#e4e7ec" stroke-width="26"/>`;
+  return `<svg viewBox="0 0 160 160" width="150" height="150">${segs}</svg>`;
+}
+function ring(p,c){
+  const R=60, C=2*Math.PI*R, len=Math.min(1,Math.max(0,p))*C;
+  return `<svg viewBox="0 0 160 160" width="150" height="150"><circle r="${R}" cx="80" cy="80" fill="none" stroke="#e4e7ec" stroke-width="16"/><circle r="${R}" cx="80" cy="80" fill="none" stroke="${c}" stroke-width="16" stroke-linecap="round" stroke-dasharray="${len} ${C}" transform="rotate(-90 80 80)"/></svg>`;
+}
+function vDash(){
+  const t = today(), lab = dayLabel(t), m = t.slice(0,7);
+  const rc = monthRecs(m), inc = sumT(rc,'Dakhli'), exp = sumT(rc,'Kharash'), rep = sumT(rc,'Dayn'), bal = inc-exp-rep;
+  const owed = S.debts.reduce((a,d)=>a+debtRem(d),0);
+  const tk = S.tasks.filter(x=>x.date===t).sort(byTime), tdone = tk.filter(x=>x.status==='Dhammaaday').length;
+  const sch = S.schedule.slice().sort((a,b)=>a.start<b.start?-1:1);
+  const w = recFor('wor',t), prs = w ? PRAY.filter(([k])=>w[k]==='Haa').length : 0;
+  const h = recFor('hlt',t);
+  const pct = Math.round(prs/5*100);
+  const gavg = S.goals.length ? S.goals.reduce((a,g)=>a+num(g.progress),0)/S.goals.length : 0;
+  const rem = [];
+  S.debts.filter(d=>debtStatus(d)[0]==='Dib u dhac').forEach(d=>rem.push(`Daynta ${esc(d.name)} waa dib u dhacday (${money(debtRem(d))})`));
+  S.goals.filter(g=>g.target && diffDays(t,g.target)>=0 && diffDays(t,g.target)<=30 && num(g.progress)<100)
+    .forEach(g=>rem.push(`Yoolka "${esc(g.goal)}" wuxuu dhammaanayaa ${esc(g.target)}`));
+  if(tk.length-tdone>0) rem.push(`${tk.length-tdone} hawl oo maanta ah ayaa weli dhammaan`);
+  const lb = S.meta && S.meta.lastBackup, bd = lb ? diffDays(lb,t) : null;
+  if(!lb) rem.unshift('Weli backup ma aadan keydin. Keydso xogtaada si aanay u luntin.');
+  else if(bd>=7) rem.unshift(`Backup-kii ugu dambeeyay waa ${bd} maalmood kahor. Cusboonaysii.`);
+  const kpi = (cls,ic,lbl,val) => `<div class="kpi ${cls}"><div class="ic">${ic}</div><div><small>${esc(lbl)}</small><b>${val}</b></div></div>`;
+
+  const parts = [{v:inc,c:'#12b76a'},{v:exp,c:'#1464d6'},{v:rep,c:'#f79009'}];
+  const legend = [['Dakhli',inc,'#12b76a'],['Kharash',exp,'#1464d6'],['Dayn bixin',rep,'#f79009']]
+    .map(([l,v,c])=>`<div><span><span class="dot" style="background:${c}"></span>${l}</span><b>${money(v)}</b></div>`).join('');
+
+  const tasksHtml = tk.length ? tk.map(x=>{const on=x.status==='Dhammaaday';
+      return `<div class="row"><button class="chk ${on?'on':''}" data-act="taskcyc" data-id="${x.id}" aria-label="Beddel xaaladda">${on?'✓':''}</button>
+      <div class="t" style="${on?'text-decoration:line-through;color:#98a2b3':''}">${x.time?'<b>'+esc(x.time)+'</b> · ':''}${esc(x.task)}</div><span class="pill">${esc(x.status)}</span></div>`;}).join('')
+      : `<div class="empty">${ico('check')}<p>Ma jiro hawl maanta</p><button class="pri" data-act="sec" data-v="tasks">+ Ku dar hawl</button></div>`;
+  const schHtml = sch.length ? sch.slice(0,6).map(s=>`<div class="row"><div class="tl">${esc(s.start)} – ${esc(s.end)}</div><div class="t">${esc(s.activity)}</div>${s.done&&s.done[t]?'<span class="pill ok">✓</span>':''}</div>`).join('')
+      : `<div class="empty">${ico('calendar')}<p>Ma jiro jadwal</p><button class="pri" data-act="sec" data-v="tasks">+ Ku dar jadwal</button></div>`;
+
+  const goalsHtml = S.goals.length ? S.goals.slice(0,5).map(g=>`<div style="margin-bottom:12px"><div style="display:flex;justify-content:space-between"><span>${esc(g.goal)}</span><b>${Math.round(num(g.progress))}%</b></div><div class="gbar"><i style="width:${Math.min(100,num(g.progress))}%"></i></div></div>`).join('')
+      : '<p class="muted">Ma jiro yool.</p>';
+
+  const dayCnt = S.tasks.reduce((o,x)=>{o[x.date]=(o[x.date]||0)+1; return o;},{});
+  const cur = UI.cal || curMonth(); const [yy,mm] = cur.split('-').map(Number);
+  const first = new Date(yy,mm-1,1).getDay(), dim = new Date(yy,mm,0).getDate();
+  let cells=''; for(let i=0;i<first;i++) cells+='<div class="d blank"></div>';
+  for(let d=1;d<=dim;d++){ const iso=yy+'-'+p2(mm)+'-'+p2(d);
+    cells+=`<button class="d ${iso===t?'cur':''} ${dayCnt[iso]?'dot2':''}" data-act="calday" data-v="${iso}" data-sec="tasks">${d}</button>`; }
+  const calHtml = `<div class="tools" style="justify-content:center"><button class="sm" data-act="calnav" data-v="-1">‹</button><b>${esc(cur)}</b><button class="sm" data-act="calnav" data-v="1">›</button></div>
+    <div class="cal">${DAYS.map(x=>`<div class="h">${x}</div>`).join('')}${cells}</div>`;
+
+  const msgBal = bal>=0 ? `<div class="msg">Waxaa kuu haray ${money(bal)} bishan.</div>` : `<div class="msg warn">Kharashku wuxuu ka badan yahay dakhliga bishan ${money(-bal)}.</div>`;
+  const foot = rem.length ? rem[0] : 'Ku dadaal inaad qabato hawlaha maanta, oo aad gaarto yoolalkaaga.';
+
+  return `<div class="kpis">
+    ${kpi('k1',ico('cash'),'Dakhli bisha',money(inc))}
+    ${kpi('k2',ico('wallet'),'Kharash bisha',money(exp))}
+    ${kpi('k3',ico('scale'),'Haraaga bisha',money(bal))}
+    ${kpi('k4',ico('hands'),'Daymaha la bixin lahaa',money(owed))}
+  </div>
+  <div class="panel"><h2>Ficil degdeg ah</h2><div class="qa-grid">${qaButtons()}</div></div>
+  <div class="grid3">
+    <div class="box2"><h2>${ico('chart')} Xaaladda maaliyadda <button class="more" data-act="sec" data-v="fin">Dhammaan →</button></h2>
+      <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><div style="position:relative">${donut(parts)}</div><div class="legend" style="flex:1;min-width:120px">${legend}</div></div>
+      ${msgBal}</div>
+    <div class="box2"><h2>${ico('check')} Hawlaha maanta (${tk.length}) <button class="more" data-act="sub" data-v="0" data-sec="tasks">Dhammaan →</button></h2>
+      ${tasksHtml}
+      <h2 style="margin-top:14px">${ico('calendar')} Jadwalka maanta</h2>${schHtml}</div>
+    <div class="box2"><h2>${ico('mosque')} Cibaado & Qur'aan <button class="more" data-act="sec" data-v="wor">Dhammaan →</button></h2>
+      <div style="display:flex;justify-content:center;position:relative">${ring(prs/5,'#12b76a')}<div style="position:absolute;top:50px;font-size:22px;font-weight:bold">${pct}%</div></div>
+      <div class="row"><div class="t">Salaadaha</div><b>${prs}/5</b></div>
+      <div class="row"><div class="t">Qur'aan (bog)</div><b>${w?esc(w.pages):'0'}</b></div>
+      <div class="row"><div class="t">Adkaar subax</div><span class="pill ${w&&w.adkM==='Haa'?'ok':''}">${w&&w.adkM==='Haa'?'Haa ✓':'Ma jiro'}</span></div>
+      <div class="msg">${prs===5?'Aad baad u fiican tahay!':'Salaadaha maanta dhammaystir.'}</div></div>
+  </div>
+  <div class="grid3">
+    <div class="box2"><h2>${ico('calendar')} Kalandarka</h2>${calHtml}</div>
+    <div class="box2"><h2>${ico('target')} Yoolalka & horumarka <button class="more" data-act="sec" data-v="goals">Dhammaan →</button></h2>${goalsHtml}
+      <div class="note">Horumarka guud: ${Math.round(gavg)}%</div></div>
+    <div class="box2"><h2>❤️ Caafimaad & caadooyin <button class="more" data-act="sec" data-v="health">Dhammaan →</button></h2>
+      <div class="hrow"><span class="ic">${ico('walk')}</span><div class="t">Jimicsi (daq)</div>${h&&h.exercise?`<span class="pill ok">${esc(h.exercise)} ✓</span>`:'<span class="pill">Ma jiro</span>'}</div>
+      <div class="hrow"><span class="ic">${ico('bed')}</span><div class="t">Hurdo (saac)</div>${h&&h.sleep?`<span class="pill ok">${esc(h.sleep)} ✓</span>`:'<span class="pill">Ma jiro</span>'}</div>
+      <div class="hrow"><span class="ic">${ico('drop')}</span><div class="t">Biyo (koob)</div>${h&&h.water?`<span class="pill ok">${esc(h.water)} ✓</span>`:'<span class="pill">Ma jiro</span>'}</div></div>
+  </div>
+  <div class="foot"><span>${ico('bulb')}</span><div class="txt"><b>Xasuusin:</b> ${esc(foot)}</div>
+    <button class="btnp" data-act="export">${ico('save')} Kaydso xogtaada</button><span class="pill ok">${ico('shield')} Ammaan badan</span></div>`;
+}
+
+function vFin(sub){
+  const m = UI.month || curMonth(), rc = monthRecs(m);
+  const inc = sumT(rc,'Dakhli'), exp = sumT(rc,'Kharash'), rep = sumT(rc,'Dayn');
+  const head = `<div class="tools"><label>Bisha <input type="month" value="${m}" data-chg="month"></label></div>
+    <div class="cards">${card('Dakhli',money(inc))}${card('Kharash',money(exp))}${card('Dayn bixin',money(rep))}${card('Haraaga',money(inc-exp-rep))}</div>`;
+  if(sub===0){
+    const q = UI.q.rec||'';
+    const rows = S.records.slice().sort(byDateDesc).filter(r=>hit(q,r.date,r.type,r.cat,r.note,r.amount)).map(r=>
+      `<tr><td>${esc(r.date)}</td><td>${esc(r.type)}</td><td>${esc(r.cat)}</td><td>${esc(r.note)}</td><td class="n">${money(r.amount)}</td><td class="acts">${btnE('rec',r.id)}</td></tr>`).join('');
+    return head + `<div class="panel"><div class="tools">${addBtn('rec')}${srch('rec','Raadi...')}</div>
+      <div class="wrap"><table><tr><th>Taariikh</th><th>Nooca</th><th>Qayb / Magac</th><th>Faahfaahin</th><th class="n">Lacagta</th><th></th></tr>
+      ${rows||'<tr><td colspan="6" class="muted">Ma jiro diiwaan.</td></tr>'}</table></div>
+      <p class="note">Bixinta daynta: ku dar Diiwaan, Nooca "Dayn", Qayb/Magac = magaca daynta.</p></div>`;
+  }
+  if(sub===1){
+    const rows = S.debts.map(d=>{ const [st,c]=debtStatus(d); return `<tr>
+      <td>${esc(d.name)}${d.note?`<div class="note">${esc(d.note)}</div>`:''}</td><td>${esc(d.date)}</td>
+      <td class="n">${money(d.amount)}</td><td>${esc(d.returnDate)}</td><td class="n">${money(debtPaid(d))}</td>
+      <td class="n">${money(debtRem(d))}</td><td>${pill(st,c)}</td><td class="acts">${btnE('debt',d.id)}</td></tr>`; }).join('');
+    return `<div class="panel"><div class="tools">${addBtn('debt','Dayn cusub')}</div>
+      <div class="wrap"><table><tr><th>Magaca</th><th>La qaatay</th><th class="n">Lacagta</th><th>Soo celin</th>
+      <th class="n">La bixiyay</th><th class="n">Haraaga</th><th>Xaaladda</th><th></th></tr>${rows||'<tr><td colspan="8" class="muted">Ma jiro dayn.</td></tr>'}</table></div></div>`;
+  }
+  const bud = S.budgets[m] || {};
+  const rows = S.settings.expCats.map(c=>{
+    const sp = rc.filter(r=>r.type==='Kharash' && r.cat===c.name).reduce((a,r)=>a+num(r.amount),0);
+    const over = bud[c.id]!=null;
+    const lim = over ? num(bud[c.id]) : num(c.limit), pct = lim ? sp/lim*100 : 0;
+    return `<tr><td>${esc(c.name)}${over?' <span class="pill warn">bil gaar ah</span>':''}</td>
+      <td class="n"><input type="number" min="0" step="any" value="${lim}" style="width:110px;text-align:right" data-bud="${c.id}" data-m="${m}" aria-label="Xadka ${esc(c.name)}"></td>
+      <td class="n">${money(sp)}</td><td class="n">${money(lim-sp)}</td>
+      <td style="width:150px">${lim?bar(pct):'<span class="muted">Xad ma jiro</span>'}</td>
+      <td class="acts">${over?`<button class="sm" data-act="budreset" data-id="${c.id}" data-m="${m}">Dib u celi</button> `:''}${btnE('expcat',c.id)}</td></tr>`;
+  }).join('');
+  const tl = S.settings.expCats.reduce((a,c)=>a+(bud[c.id]!=null?num(bud[c.id]):num(c.limit)),0);
+  const ts = rc.filter(r=>r.type==='Kharash').reduce((a,r)=>a+num(r.amount),0);
+  return head + `<div class="panel"><div class="tools"><h2 style="margin:0">Miisaaniyadda ${esc(m)}</h2><span style="flex:1"></span>${addBtn('expcat','Qayb cusub')}</div>
+    <div class="wrap"><table><tr><th>Qayb</th><th class="n">Xadka bishan ($)</th><th class="n">La isticmaalay</th><th class="n">Haray</th><th>Horumar</th><th></th></tr>
+    ${rows||'<tr><td colspan="6" class="muted">Ma jiro qayb. Ku dar qayb cusub.</td></tr>'}
+    <tr><th>Wadarta</th><th class="n">${money(tl)}</th><th class="n">${money(ts)}</th><th class="n">${money(tl-ts)}</th><th></th><th></th></tr></table></div>
+    <p class="note">Qiimaha xadka ku qor oo isbeddel; isbeddeladu waxay saameeyaan bisha la doortay oo keliya. "Dib u celi" wuxuu soo celinayaa xadka caadiga ah (Warbixin & Dejinta → Dejin).</p></div>`;
+}
+
+function vTasks(sub){
+  if(sub===0){
+    const q = UI.q.task||'';
+    const rows = S.tasks.slice().sort((a,b)=>byDateDesc(a,b)||byTime(a,b)).filter(t=>hit(q,t.date,t.time,t.task,t.cat,t.notes)).map(t=>{
+      const c = t.status==='Dhammaaday'?'ok':t.status==='Socda'?'warn':'';
+      return `<tr><td>${esc(t.date)}</td><td>${esc(t.time||'—')}</td><td>${esc(t.task)}</td><td>${esc(t.cat)}</td><td>${esc(t.pri)}</td>
+        <td><button class="sm" data-act="taskcyc" data-id="${t.id}">${pill(t.status,c)}</button></td>
+        <td>${esc(t.notes)}</td><td class="acts">${btnE('task',t.id)}</td></tr>`; }).join('');
+    return `<div class="panel"><div class="tools">${addBtn('task','Hawl cusub')}${srch('task','Raadi hawl...')}</div>
+      <p class="note">Xaaladda riix si aad u beddesho (Weli → Socda → Dhammaaday).</p>
+      <div class="wrap"><table><tr><th>Taariikh</th><th>Saacad</th><th>Hawlaha</th><th>Qayb</th><th>Muhiim</th><th>Xaalad</th><th>Notes</th><th></th></tr>
+      ${rows||'<tr><td colspan="8" class="muted">Ma jiro hawl.</td></tr>'}</table></div></div>`;
+  }
+  if(sub===1){
+    const lab = dayLabel(today());
+    const rows = S.schedule.slice().sort((a,b)=>a.start<b.start?-1:1).map(s=>{
+      const on = !!(s.done && s.done[today()]);
+      return `<tr><td>${esc(s.start)}–${esc(s.end)}</td><td>${esc(s.activity)}</td><td>${esc(s.cat)}</td>
+        <td><button class="sm" data-act="sTog" data-id="${s.id}" data-day="${today()}">${on?'✓ La dhammeeyay':'○ Maanta'}</button></td>
+        <td>${esc(s.notes)}</td><td class="acts">${btnE('sched',s.id)}</td></tr>`; }).join('');
+    return `<div class="panel"><div class="tools">${addBtn('sched','Jadwal cusub')}</div>
+      <p class="note">Maanta waa ${esc(lab)}. Riix "○ Maanta" si aad u calaamadayso inuu dhammaaday.</p>
+      <div class="wrap"><table><tr><th>Waqtiga</th><th>Hawlaha</th><th>Qayb</th><th>Maanta</th><th>Notes</th><th></th></tr>
+      ${rows||'<tr><td colspan="6" class="muted">Ma jiro jadwal.</td></tr>'}</table></div></div>`;
+  }
+  const cur = UI.cal || curMonth();
+  const [yy,mm] = cur.split('-').map(Number);
+  const first = new Date(yy,mm-1,1).getDay(), dim = new Date(yy,mm,0).getDate();
+  let cells = ''; for(let i=0;i<first;i++) cells += '<div class="day blank"></div>';
+  for(let d=1;d<=dim;d++){
+    const iso = yy+'-'+p2(mm)+'-'+p2(d); const n = S.tasks.filter(t=>t.date===iso).length;
+    cells += `<button class="day ${iso===today()?'cur':''} ${UI.selDay===iso?'sel':''}" data-act="calday" data-v="${iso}">${d}${n?`<br><span class="pill">${n} hawl</span>`:''}</button>`;
+  }
+  const sel = UI.selDay || today();
+  const st = S.tasks.filter(t=>t.date===sel).sort(byTime);
+  return `<div class="panel"><div class="tools"><button class="sm" data-act="calnav" data-v="-1">‹</button><strong>${esc(cur)}</strong><button class="sm" data-act="calnav" data-v="1">›</button></div>
+    <div class="grid7">${DAYS.map(x=>`<div class="h">${x}</div>`).join('')}${cells}</div></div>
+    <div class="panel"><h2>Hawlaha ${esc(sel)}</h2>${st.length?st.map(t=>`<div>• ${t.time?esc(t.time)+' — ':''}${esc(t.task)} ${pill(t.status)}</div>`).join(''):'<p class="muted">Ma jiro hawl taariikhdan.</p>'}</div>`;
+}
+
+function vWor(sub){
+  if(sub===0){
+    const d = UI.wday || today(); const w = recFor('wor',d);
+    const cnt = w ? PRAY.filter(([k])=>w[k]==='Haa').length : 0;
+    const pr = PRAY.map(([k,l])=>`<button class="tg ${w&&w[k]==='Haa'?'on':''}" data-act="wtog" data-date="${d}" data-p="${k}">${l}: ${w&&w[k]?esc(w[k]):'—'}</button>`).join('');
+    const info = w ? `<p>Qur'aan (bog): <b>${esc(w.pages)}</b> · Xifdi (aayad): <b>${esc(w.ayat)}</b> · Adkaar subax: ${esc(w.adkM)} · Adkaar galab: ${esc(w.adkE)}</p>${w.notes?`<p class="note">${esc(w.notes)}</p>`:''}`
+      : '<p class="muted">Diiwaan taariikhdan ma jirto.</p>';
+    const hist = S.worship.slice().sort(byDateDesc).filter(x=>hit(UI.q.wor,x.date,x.notes)).map(x=>{
+      const c = PRAY.filter(([k])=>x[k]==='Haa').length;
+      return `<tr><td>${esc(x.date)}</td><td class="n">${c}/5</td><td class="n">${esc(x.pages)}</td><td class="n">${esc(x.ayat)}</td><td>${esc(x.notes)}</td><td class="acts">${btnE('wor',x.id)}</td></tr>`; }).join('');
+    return `<div class="tools"><label>Taariikh <input type="date" value="${d}" data-chg="wday"></label>
+      <button class="pri" data-act="saveday" data-ent="wor" data-date="${d}">${w?'Wax ka beddel':'Kaydi'}</button></div>
+      <div class="panel"><h2>Salaadaha (${cnt}/5)</h2>${pr}${info}</div>
+      <div class="panel"><div class="tools">${srch('wor','Raadi...')}</div>
+      <div class="wrap"><table><tr><th>Taariikh</th><th class="n">Salaad</th><th class="n">Qur'aan</th><th class="n">Xifdi</th><th>Notes</th><th></th></tr>
+      ${hist||'<tr><td colspan="6" class="muted">Ma jiro diiwaan.</td></tr>'}</table></div></div>`;
+  }
+  const q = UI.q.edu||'';
+  const m = curMonth(); const mins = S.education.filter(x=>(x.date||'').startsWith(m)).reduce((a,x)=>a+num(x.minutes),0);
+  const rows = S.education.slice().sort(byDateDesc).filter(x=>hit(q,x.date,x.subject,x.task,x.notes)).map(x=>
+    `<tr><td>${esc(x.date)}</td><td>${esc(x.subject)}</td><td>${esc(x.task)}</td><td class="n">${esc(x.minutes)}</td>
+    <td style="width:130px">${bar(num(x.progress))}<div class="note">${Math.round(num(x.progress))}%</div></td><td>${esc(x.notes)}</td><td class="acts">${btnE('edu',x.id)}</td></tr>`).join('');
+  return `<div class="cards">${card('Daqiiqada bishan',mins)}</div>
+    <div class="panel"><div class="tools">${addBtn('edu','Waxbarasho cusub')}${srch('edu','Raadi...')}</div>
+    <div class="wrap"><table><tr><th>Taariikh</th><th>Maadada / Kitaabka</th><th>Hawlaha</th><th class="n">Daq</th><th>Horumar</th><th>Notes</th><th></th></tr>
+    ${rows||'<tr><td colspan="7" class="muted">Ma jiro diiwaan.</td></tr>'}</table></div></div>`;
+}
+
+function vHealth(sub){
+  if(sub===0){
+    const d = UI.hday || today(); const h = recFor('hlt',d);
+    const hb = HAB.map(([k,l],i)=>`<button class="tg ${h&&h[k]==='Haa'?'on':''}" data-act="htog" data-date="${d}" data-i="${i}">${esc(l)}: ${h&&h[k]?esc(h[k]):'—'}</button>`).join('');
+    const hist = S.health.slice().sort(byDateDesc).filter(x=>hit(UI.q.hlt,x.date,x.notes)).map(x=>
+      `<tr><td>${esc(x.date)}</td><td class="n">${esc(x.exercise)}</td><td class="n">${esc(x.sleep)}</td><td class="n">${esc(x.water)}</td><td>${esc(x.notes)}</td><td class="acts">${btnE('hlt',x.id)}</td></tr>`).join('');
+    return `<div class="tools"><label>Taariikh <input type="date" value="${d}" data-chg="hday"></label>
+      <button class="pri" data-act="saveday" data-ent="hlt" data-date="${d}">${h?'Wax ka beddel':'Kaydi'}</button></div>
+      <div class="cards">${card('Jimicsi (daq)',h?esc(h.exercise):'—')}${card('Hurdo (saac)',h?esc(h.sleep):'—')}${card('Biyo (koob)',h?esc(h.water):'—')}</div>
+      <div class="panel"><h2>Caadooyinka</h2>${hb}</div>
+      <div class="panel"><div class="tools">${srch('hlt','Raadi...')}</div>
+      <div class="wrap"><table><tr><th>Taariikh</th><th class="n">Jimicsi</th><th class="n">Hurdo</th><th class="n">Biyo</th><th>Notes</th><th></th></tr>
+      ${hist||'<tr><td colspan="6" class="muted">Ma jiro diiwaan.</td></tr>'}</table></div></div>`;
+  }
+  const rows = S.pdev.map(p=>`<tr><td>${esc(p.area)}</td><td>${esc(p.next)}</td><td>${pill(p.status, p.status==='Dhammaaday'?'ok':p.status==='Socda'?'warn':'')}</td><td class="acts">${btnE('pdev',p.id)}</td></tr>`).join('');
+  return `<div class="panel"><div class="tools">${addBtn('pdev','Ku dar')}</div>
+    <div class="wrap"><table><tr><th>Waxa aan horumarinayo</th><th>Tallaabada xigta</th><th>Xaalad</th><th></th></tr>
+    ${rows||'<tr><td colspan="4" class="muted">Ma jiro.</td></tr>'}</table></div></div>`;
+}
+
+function vGoals(){
+  const q = UI.q.goal||'';
+  const rows = S.goals.filter(g=>hit(q,g.goal,g.cat,g.status)).map(g=>
+    `<tr><td>${esc(g.goal)}${g.notes?`<div class="note">${esc(g.notes)}</div>`:''}</td><td>${esc(g.cat)}</td><td>${esc(g.start)}</td><td>${esc(g.target)}</td>
+    <td style="width:160px">${bar(num(g.progress))}<div class="note">${Math.round(num(g.progress))}%</div></td><td>${esc(g.status)}</td><td class="acts">${btnE('goal',g.id)}</td></tr>`).join('');
+  return `<div class="panel"><div class="tools">${addBtn('goal','Yool cusub')}${srch('goal','Raadi yool...')}</div>
+    <div class="wrap"><table><tr><th>Yoolka</th><th>Qayb</th><th>Bilow</th><th>Ugu dambaysa</th><th>Horumar</th><th>Xaalad</th><th></th></tr>
+    ${rows||'<tr><td colspan="7" class="muted">Ma jiro yool.</td></tr>'}</table></div></div>`;
+}
+
+function vRep(sub){
+  if(sub===0){
+    const months = [...new Set([...S.records,...S.tasks,...S.worship,...S.education,...S.health]
+      .map(x=>(x.date||'').slice(0,7)).filter(Boolean))].sort().reverse();
+    const rows = months.map(m=>{
+      const rc = monthRecs(m), inc = sumT(rc,'Dakhli'), exp = sumT(rc,'Kharash'), rep = sumT(rc,'Dayn');
+      const tk = S.tasks.filter(t=>(t.date||'').startsWith(m)), td = tk.filter(t=>t.status==='Dhammaaday').length;
+      const pr = S.worship.filter(w=>(w.date||'').startsWith(m)).reduce((a,w)=>a+PRAY.filter(([k])=>w[k]==='Haa').length,0);
+      const ed = S.education.filter(x=>(x.date||'').startsWith(m)).reduce((a,x)=>a+num(x.minutes),0);
+      return `<tr><td>${esc(m)}</td><td class="n">${money(inc)}</td><td class="n">${money(exp)}</td><td class="n">${money(rep)}</td>
+        <td class="n">${money(inc-exp-rep)}</td><td class="n">${td}/${tk.length}</td><td class="n">${pr}</td><td class="n">${ed}</td></tr>`;
+    }).join('');
+    const owed = S.debts.reduce((a,d)=>a+debtRem(d),0);
+    return `<div class="cards">${card('Daymaha weli la bixin lahaa',money(owed))}${card('Yoolalka (dhexdhexaad)',Math.round(S.goals.length?S.goals.reduce((a,g)=>a+num(g.progress),0)/S.goals.length:0)+'%')}</div>
+      <div class="panel"><h2>Warbixinta bisha bisha</h2><div class="wrap"><table>
+      <tr><th>Bisha</th><th class="n">Dakhli</th><th class="n">Kharash</th><th class="n">Dayn bixin</th><th class="n">Haraaga</th><th class="n">Hawlaha</th><th class="n">Salaad</th><th class="n">Waxbarasho (daq)</th></tr>
+      ${rows||'<tr><td colspan="8" class="muted">Ma jiro xog.</td></tr>'}</table></div></div>`;
+  }
+  if(sub===1){
+    const ec = S.settings.expCats.map(c=>`<tr><td>${esc(c.name)}</td><td class="n">${money(c.limit)}</td><td class="acts">${btnE('expcat',c.id)}</td></tr>`).join('');
+    const ic = S.settings.incomeSrc.map(c=>`<tr><td>${esc(c.name)}</td><td class="acts">${btnE('inc',c.id)}</td></tr>`).join('');
+    const L = S.settings.lists;
+    return `<div class="panel"><h2>Qaybaha kharashka & xadka bisha</h2><div class="tools">${addBtn('expcat','Qayb cusub')}</div>
+      <div class="wrap"><table><tr><th>Qayb</th><th class="n">Xadka ($)</th><th></th></tr>${ec}</table></div></div>
+      <div class="panel"><h2>Ilaha dakhliga</h2><div class="tools">${addBtn('inc','Ilaha cusub')}</div>
+      <div class="wrap"><table><tr><th>Magaca</th><th></th></tr>${ic}</table></div></div>
+      <div class="panel"><h2>Liisaska (kala saar comma)</h2>
+      <label class="note">Qaybaha hawlaha & yoolalka<textarea id="l-cat">${esc(L.taskCats.join(', '))}</textarea></label>
+      <label class="note">Muhiimadda<textarea id="l-pri">${esc(L.priority.join(', '))}</textarea></label>
+      <label class="note">Xaalada<textarea id="l-st">${esc(L.taskStatus.join(', '))}</textarea></label>
+      <div class="tools"><button class="pri" data-act="listsave">Kaydi liisaska</button></div></div>`;
+  }
+  return `<div class="panel"><h2>Backup & soo rari</h2>
+    <p>Keydi nuqul JSON ah oo ku kaydi meel ammaan ah (Drive, email, USB). Xogtaadu waxay ku jirtaa browser-kan oo keliya.</p>
+    <div class="tools"><button class="pri" data-act="export">Keydi backup (JSON)</button> <button class="sm del" data-act="wipe">Bilow xog madhan</button></div>
+    <p>Soo rarida backup-ka wuxuu ku beddelayaa xogta hadda jirta.</p>
+    <input type="file" accept=".json,application/json" data-imp="1"></div>`;
+}
+
+const VIEWS = {dash:()=>vDash(), fin:vFin, tasks:vTasks, wor:vWor, health:vHealth, goals:()=>vGoals(), rep:vRep};
+
+function allCats(){ return [...S.settings.expCats.map(x=>x.name), ...S.settings.incomeSrc.map(x=>x.name), ...S.debts.map(x=>x.name)]; }
+
+function render(){
+  $('#nav').innerHTML = SECS.map(s=>`<button class="${s.id===UI.sec?'on':''}" data-act="sec" data-v="${s.id}"><span class="ic">${s.icon}</span>${esc(s.label)}</button>`).join('');
+  const sec = SECS.find(s=>s.id===UI.sec); const cur = UI.sub[UI.sec]||0;
+  $('#title').textContent = sec.label; $('#subtitle').textContent = sec.sub;
+  const subs = sec.subs.length ? `<div class="subs">${sec.subs.map((n,i)=>`<button class="${i===cur?'on':''}" data-act="sub" data-v="${i}">${esc(n)}</button>`).join('')}</div>` : '';
+  let html;
+  try{ html = VIEWS[UI.sec](cur); }
+  catch(e){ console.error(e); html = '<div class="panel"><h2>Cillad ayaa dhacday</h2><p class="muted">Dib u fur app-ka. Haddii ay sii socoto, soo celi backup-kaaga (Warbixinno &amp; Dejinta → Backup).</p></div>'; }
+  $('#view').innerHTML = subs + html;
+  $('#dl-cats').innerHTML = allCats().map(c=>`<option value="${esc(c)}">`).join('');
+  const qm = document.getElementById('qmenu'); if(qm && qm.innerHTML==='') qm.innerHTML = qaButtons();
+}
+function closeSide(){ const s=document.getElementById('side'); if(s) s.classList.remove('open'); }
+function tick(){
+  const el = $('#clock'); if(!el) return; const n = new Date();
+  el.textContent = n.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}) + ' | ' + n.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'});
+}
+function netState(){
+  const el = $('#online'); if(!el) return;
+  const on = (typeof navigator==='undefined') ? true : navigator.onLine;
+  el.textContent = on ? 'Online' : 'Offline'; el.className = 'pill ' + (on?'ok':'bad');
+}
+function showAbout(){
+  showModal(`<h3>Ku saabsan</h3><p>HAGAHA NOLOL MAALMEEDKA — nidaam maareynta nolosha oo ku jira maaliyadda, hawlaha, cibaadada, caafimaadka iyo yoolalka.</p>
+    <p class="note">Xogta waxaa lagu kaydiyaa browser-ka. Isticmaal Kayd & Soo-Celin si aad u keydiso backup.</p>
+    <div class="btns"><button class="pri" data-act="close">Jooji</button></div>`);
+}
+
+function saveLists(){
+  const g = id => $('#'+id).value.split(',').map(s=>s.trim()).filter(Boolean);
+  S.settings.lists = {taskCats:g('l-cat'), priority:g('l-pri'), taskStatus:g('l-st')};
+  save(); render(); toast('Liisaska waa la kaydiyay','ok');
+}
+function exportJSON(){
+  S.meta = S.meta || {}; S.meta.lastBackup = today(); save();
+  const blob = new Blob([JSON.stringify(S,null,2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = 'HAGAHA-NOLOL-backup-'+today()+'.json';
+  document.body.appendChild(a); a.click(); a.remove(); toast('Backup-ka waa la soo dejiyay','ok');
+}
+async function wipeAll(){
+  if(!(await confirmBox('Dhammaan xogta (tusaalayaasha iyo wixii aad gelisay) waa la tirtirayaa. Hubi inaad hore backup u keydisay. Ma hubtaa?'))) return;
+  S = normalize({settings: JSON.parse(JSON.stringify(SEED.settings))});
+  save(); UI.sec='dash'; render(); toast('Xogta waa la nadiifiyay','ok');
+}
+function importJSON(file){
+  if(!file) return;
+  const rd = new FileReader();
+  rd.onload = async () => {
+    let obj;
+    try{ obj = JSON.parse(rd.result); }catch(e){ toast('Faylka JSON-ka sax maaha.','bad'); return; }
+    const need = ['records','debts','tasks','schedule','worship','education','health','pdev','goals','settings'];
+    if(!need.every(k=>obj && obj[k])){ toast('Faylka backup-ka ma aha mid sax ah.','bad'); return; }
+    if(!(await confirmBox('Xogta hadda jirta waa la beddeli doonaa. Ma hubtaa?'))) return;
+    S = normalize(obj); save(); render(); toast('Soo rarida way dhammaatay','ok');
+  };
+  rd.readAsText(file);
+}
+const THEME_KEY = 'hagaha-theme';
+function applyTheme(){ try{ const th = localStorage.getItem(THEME_KEY); if(th) document.documentElement.dataset.theme = th; }catch(e){} }
+function toggleTheme(){
+  const root = document.documentElement;
+  const dark = root.dataset.theme ? root.dataset.theme==='dark' : (typeof matchMedia!=='undefined' && matchMedia('(prefers-color-scheme: dark)').matches);
+  const nx = dark ? 'light' : 'dark';
+  root.dataset.theme = nx;
+  try{ localStorage.setItem(THEME_KEY, nx); }catch(e){}
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click', ev => {
+  const el = ev.target.closest('[data-act]'); if(!el) return;
+  const a = el.dataset.act, d = el.dataset;
+  switch(a){
+    case 'sec': UI.sec = d.v; closeSide(); render(); break;
+    case 'sub': if(d.sec) UI.sec=d.sec; UI.sub[UI.sec] = +d.v; render(); break;
+    case 'close': closeModal(); break;
+    case 'formsave': saveForm(); break;
+    case 'add': crudAdd(d.ent); break;
+    case 'edit': crudEdit(d.ent, d.id); break;
+    case 'del': crudDel(d.ent, d.id); break;
+    case 'saveday': saveDay(d.ent, d.date); break;
+    case 'wtog': togDay('wor', d.date, d.p, 'Haa', 'Maya'); break;
+    case 'htog': togDay('hlt', d.date, 'h'+d.i, 'Haa', 'Maya'); break;
+    case 'taskcyc': tCycle(d.id); break;
+    case 'sTog': sTog(d.id, d.day); break;
+    case 'calnav': UI.cal = shiftMonth(UI.cal || curMonth(), +d.v); render(); break;
+    case 'calday': if(d.sec){ UI.sec=d.sec; UI.sub.tasks=2; } UI.selDay = d.v; render(); break;
+    case 'listsave': saveLists(); break;
+    case 'export': exportJSON(); break;
+    case 'wipe': wipeAll(); break;
+    case 'backup': UI.sec='rep'; UI.sub.rep=2; closeSide(); render(); break;
+    case 'about': closeSide(); showAbout(); break;
+    case 'closeSide': closeSide(); break;
+    case 'theme': toggleTheme(); break;
+    case 'budreset': setBudget(d.id, d.m, ''); break;
+    case 'qa': { const mn=document.getElementById('qmenu'); if(mn) mn.classList.add('hide'); quickAction(d.k); break; }
+    case 'qamenu': toggleQmenu(); break;
+    case 'yes': { const r = CONFIRM; CONFIRM = null; closeModal(); if(r) r(true); break; }
+    case 'toggleSide': document.getElementById('side').classList.toggle('open'); break;
+  }
+});
+document.addEventListener('change', ev => {
+  const el = ev.target;
+  if(el.dataset.bud){ setBudget(el.dataset.bud, el.dataset.m, el.value); return; }
+  if(el.dataset.chg){ UI[el.dataset.chg] = el.value; render(); return; }
+  if(el.dataset.imp){ importJSON(el.files[0]); }
+});
+document.addEventListener('input', ev => {
+  const el = ev.target; if(!el.dataset.q) return;
+  UI.q[el.dataset.q] = el.value;
+  const pos = el.selectionStart; render();
+  const n = document.querySelector('[data-q="'+el.dataset.q+'"]');
+  if(n){ n.focus(); n.setSelectionRange(pos,pos); }
+});
+
+window.__back = function(){
+  const m = $('#modal'); if(m && !m.classList.contains('hide')){ closeModal(); return true; }
+  const q = $('#qmenu'); if(q && !q.classList.contains('hide')){ q.classList.add('hide'); return true; }
+  const sd = $('#side'); if(sd && sd.classList.contains('open')){ closeSide(); return true; }
+  if(UI.sec!=='dash'){ UI.sec='dash'; render(); return true; }
+  return false;
+};
+document.addEventListener('keydown', e => { if(e.key==='Escape') window.__back(); });
+document.addEventListener('click', ev => {
+  const q = $('#qmenu');
+  if(q && !q.classList.contains('hide') && !ev.target.closest('#qmenu,.fab')) q.classList.add('hide');
+});
+if('serviceWorker' in navigator){ window.addEventListener('load',()=>{ navigator.serviceWorker.register('sw.js').catch(()=>{}); }); }
+try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist(); }catch(e){}
+applyTheme(); tick(); netState();
+if(typeof window!=='undefined'){ window.addEventListener('online',netState); window.addEventListener('offline',netState); setInterval(tick,30000); }
+render();
+
+/* ---------- v1.3 horumarin: PIN, CSV, xusuusin backup, rakibid ---------- */
+(function(){
+  const PK='hagaha-pin'; let dip=null;
+  const gl=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+  const sl=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
+  async function hp(s){
+    try{ if(crypto&&crypto.subtle){ const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('hn:'+s)); return Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,'0')).join(''); } }catch(e){}
+    let h=5381; for(const c of 'hn:'+s) h=((h<<5)+h+c.charCodeAt(0))|0; return 'f'+h;
+  }
+  function lock(){
+    if(!gl(PK)||document.getElementById('lock')) return;
+    const d=document.createElement('div'); d.id='lock';
+    d.innerHTML='<div class="lbox"><div style="font-size:38px">🔒</div><b>HAGAHA NOLOL</b><input id="lk" type="password" inputmode="numeric" maxlength="8" placeholder="PIN" autocomplete="off"><button class="pri" id="lkb">Fur</button><small id="lke"></small></div>';
+    document.body.appendChild(d);
+    const go=async()=>{ if(await hp(document.getElementById('lk').value)===gl(PK)) d.remove(); else { document.getElementById('lke').textContent='PIN waa khalad'; document.getElementById('lk').value=''; } };
+    document.getElementById('lkb').onclick=go;
+    document.getElementById('lk').onkeydown=e=>{ if(e.key==='Enter') go(); };
+    document.getElementById('lk').focus();
+  }
+  function csv(){
+    const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
+    const rows=[['Taariikh','Nooc','Qayb','Faahfaahin','Lacag']].concat((S.records||[]).slice().sort(byDateDesc).map(r=>[r.date,r.type,r.cat,r.note,r.amount]));
+    const blob=new Blob(['\ufeff'+rows.map(r=>r.map(q).join(',')).join('\n')],{type:'text/csv'});
+    const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='HAGAHA-maaliyad-'+today()+'.csv';
+    document.body.appendChild(a); a.click(); a.remove(); toast('CSV waa la soo dejiyay','ok');
+  }
+  function pinUI(){
+    closeSide(); const on=!!gl(PK);
+    showModal('<h3>PIN-ka app-ka</h3><p class="note">'+(on?'PIN waa shaqeynayaa. Geli mid cusub ama demi.':'Ku dar PIN (4-8 lambar) si xogtaada loo ilaaliyo.')+'</p><input id="pin-new" type="password" inputmode="numeric" maxlength="8" placeholder="PIN cusub" style="width:100%"><div class="btns" style="margin-top:10px"><button class="pri" data-act="pinsave">Kaydi</button>'+(on?'<button class="sm del" data-act="pinoff">Demi</button>':'')+'<button class="sm" data-act="close">Jooji</button></div>');
+  }
+  document.addEventListener('click',async ev=>{
+    const el=ev.target.closest('[data-act]'); if(!el) return; const a=el.dataset.act;
+    if(a==='csv'){ closeSide(); csv(); }
+    else if(a==='pin') pinUI();
+    else if(a==='pinsave'){ const v=(document.getElementById('pin-new').value||'').trim(); if(!/^\d{4,8}$/.test(v)){ toast('PIN waa inuu ahaadaa 4-8 lambar','bad'); return; } sl(PK,await hp(v)); closeModal(); toast('PIN waa la kaydiyay','ok'); }
+    else if(a==='pinoff'){ sl(PK,null); closeModal(); toast('PIN waa la demiyay','ok'); }
+    else if(a==='install'&&dip){ closeSide(); dip.prompt(); dip=null; el.remove(); }
+  });
+  const nv=document.querySelectorAll('#side nav'), nav=nv[nv.length-1];
+  if(nav){
+    const add=(act,ic,t)=>{ const b=document.createElement('button'); b.dataset.act=act; b.innerHTML='<span class="ic">'+ico(ic)+'</span>'+t; nav.insertBefore(b,nav.firstChild); return b; };
+    add('csv','save','Soo deji CSV (maaliyad)'); add('pin','shield','PIN-ka app-ka');
+    window.addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); dip=e; add('install','cloud','Rakib app-ka'); });
+  }
+  lock();
+  setTimeout(()=>{ try{ const lb=S.meta&&S.meta.lastBackup; if(!lb||diffDays(lb,today())>=7) toast('Xusuusin: keydi backup (Warbixinno → Backup)'); }catch(e){} },2500);
+})();
+</script>
+</body>
+</html>
